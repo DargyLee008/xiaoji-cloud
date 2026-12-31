@@ -43,12 +43,14 @@ function writeJson(file, obj) {
 
 /* ===== 模型：GitHub Models（OpenAI 兼容） ===== */
 function buildChatClient(options = {}) {
-  const token = options.token || process.env.GITHUB_TOKEN || '';
+  const token = options.token || process.env.CLOUD_API_KEY || process.env.GITHUB_TOKEN || '';
   const model = options.model || DEFAULT_MODEL;
   const base = String(options.base || MODELS_BASE).replace(/\/+$/, '');
   const timeout = Number(options.timeout) || 90000;
+  const isGithubModels = /models\.github\.ai/i.test(base);
+  const noThink = !isGithubModels && (options.thinking === false || process.env.CLOUD_ENABLE_THINKING === '0');
   return async function chat(messages, maxTokens = 1200, temperature = 0.2) {
-    if (!token) throw new Error('missing GITHUB_TOKEN');
+    if (!token) throw new Error('missing model token');
     const response = await fetch(base + '/chat/completions', {
       method: 'POST',
       signal: AbortSignal.timeout(timeout),
@@ -61,7 +63,8 @@ function buildChatClient(options = {}) {
         model,
         messages,
         max_tokens: Math.max(256, Math.min(4096, Number(maxTokens) || 1200)),
-        temperature
+        temperature,
+        ...(noThink ? { enable_thinking: false } : {})
       })
     });
     const text = await response.text();
@@ -159,6 +162,16 @@ function extractClause(text, seed = 0) {
     hits.push({ no: m[1], start });
     if (hits.length > 4000) break;
   }
+  // 网页正文抓回来常被压成一段（没有换行），退回宽松扫描：只要「条号 + 中文」就认
+  if (!hits.length) {
+    const loose = /([0-9]{1,2}\.[0-9]{1,2}(?:\.[0-9]{1,2})?)\s+(?=[\u4e00-\u9fa5]{4,})/g;
+    while ((m = loose.exec(src))) {
+      const prev = m.index > 0 ? src[m.index - 1] : '\n';
+      if (/[0-9.]/.test(prev)) continue;
+      hits.push({ no: m[1], start: m.index });
+      if (hits.length > 4000) break;
+    }
+  }
   if (!hits.length) return null;
   const picked = hits[Math.abs(Number(seed) || 0) % hits.length];
   let end = Math.min(src.length, picked.start + 1500);
@@ -221,14 +234,18 @@ async function pickWebSource(cloudSearchFn, fetchSource, runNo, selfLog) {
   try { rows = await cloudSearchFn(topic, { limit: 8 }); } catch (e) { if (selfLog) selfLog('研学检索失败：' + clean(e.message, 100)); }
   const ranked = wr.rankResults(Array.isArray(rows) ? rows : [], wr.DEFAULT_SOURCE_POLICY)
     .filter((r) => r && r.tier !== 'blocked' && r.tier !== 'lead');
-  for (const item of ranked.slice(0, 4)) {
+  if (selfLog) selfLog('研学来源：主题「' + topic + '」检索 ' + (rows || []).length + ' 条，可用 ' + ranked.length + ' 条' + (ranked.length ? '（' + ranked.slice(0, 6).map((r) => r.tier + ':' + r.host).join(', ') + '）' : ''));
+  for (const item of ranked.slice(0, 6)) {
     try {
       const page = await (fetchSource || wr.fetchWithSafeRedirects)(item.url, { timeout: 15000 });
       const finalUrl = wr.safeHttpUrl((page && page.url) || item.url);
       if (!finalUrl) continue;
       const text = String((page && page.text) || '');
       const clause = extractClause(text, runNo);
-      if (!clause) continue;
+      if (!clause) {
+        if (selfLog) selfLog('研学来源：' + item.host + ' 正文 ' + text.length + ' 字，未抽到条文编号');
+        continue;
+      }
       // 只取官方/机构/专业来源；网页抓来的条文标注 web:true，本地核对前不当作已入库规范
       return { file: finalUrl, title: clean(item.title || finalUrl, 80), no: clause.no, text: clause.text, web: true, topic };
     } catch {}
