@@ -1,0 +1,48 @@
+name: diag3
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  diag3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe payg model, free endpoint, and study source fetch
+        env:
+          PAYG_KEY: ${{ secrets.XIAOJI_CLOUD_KEY_PAYG }}
+        run: |
+          node - <<'JS'
+          async function probe(name, base, model, key, extra) {
+            try {
+              const r = await fetch(base.replace(/\/+$/, '') + '/chat/completions', {
+                method: 'POST', signal: AbortSignal.timeout(35000),
+                headers: Object.assign({ 'content-type': 'application/json' }, key ? { authorization: 'Bearer ' + key } : {}),
+                body: JSON.stringify(Object.assign({ model, messages: [{ role: 'user', content: '回复两个字：可用' }], max_tokens: 20 }, extra || {}))
+              });
+              const t = await r.text();
+              console.log(name, '->', r.status, t.slice(0, 200).replace(/\s+/g, ' '));
+            } catch (e) { console.log(name, 'ERR', e.message); }
+          }
+          (async () => {
+            await probe('payg qwen4-35b-a3b', 'https://maas.qianwenaiapi.com/compatible-mode/v1', 'qwen4-35b-a3b', process.env.PAYG_KEY, { enable_thinking: false });
+            await probe('pollinations openai', 'https://text.pollinations.ai/openai', 'openai', '', {});
+            const w = require('./watch.js');
+            const wr = require('./lib/web_researcher');
+            const rows = await w.cloudSearch('建筑与市政工程防水通用规范 GB 55030-2022 条文', { limit: 8 }).catch(e => { console.log('cloudSearch err', e.message); return []; });
+            console.log('search rows', rows.length, rows.slice(0, 5).map(r => r.url).join(' | ').slice(0, 400));
+            const ranked = wr.rankResults(rows, wr.DEFAULT_SOURCE_POLICY).filter(r => r.tier !== 'blocked' && r.tier !== 'lead');
+            console.log('ranked', ranked.slice(0, 6).map(r => r.tier + ' ' + r.url).join(' | ').slice(0, 500));
+            for (const r of ranked.slice(0, 4)) {
+              try {
+                const p = await wr.fetchWithSafeRedirects(r.url, { timeout: 15000 });
+                const t = String(p.text || '');
+                console.log('fetch ok', r.url.slice(0, 70), '-> textlen', t.length, 'clause', !!w.extractClause(t, 2), 'has_nl', t.includes('\n'));
+              } catch (e) { console.log('fetch fail', r.url.slice(0, 70), '->', e.message); }
+            }
+          })();
+          JS
