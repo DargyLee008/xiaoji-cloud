@@ -1,0 +1,59 @@
+name: xiaoji-cloud-watch
+
+# 小玑 · 云端值守（公开值守仓）：本地关机/离线时，GitHub Actions 每 2 小时醒一轮，
+# 做「联网自主研究 + 云端研学候选笔记」，产物只写 kb/cloud/** 并提交回 main。
+# 本地私有仓的 plan/cloud_sync.js 开机后从这里拉回 kb/cloud/** 合并。详见 README.md。
+
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'watch.js'
+      - 'lib/**'
+      - '.github/workflows/cloud-watch.yml'
+
+permissions:
+  contents: write
+  models: read
+
+concurrency:
+  group: xiaoji-cloud-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 云端值守一轮（联网研究 + 研学候选笔记）
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLOUD_MODEL: openai/gpt-4o-mini
+        run: node watch.js
+      - name: 提交云端产物到 main
+        if: always()
+        run: |
+          git config user.name "xiaoji-cloud"
+          git config user.email "xiaoji-cloud@users.noreply.github.com"
+          git add kb/cloud
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+            exit 0
+          fi
+          git commit -m "cloud-watch: $(date -u +%FT%TZ) 云端研究 + 研学候选笔记"
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push origin HEAD:main; then
+              echo "pushed"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "push failed after retries"
+          exit 1
