@@ -7,7 +7,7 @@
 ## 一轮做什么
 
 1. **联网自主研究**（`lib/web_brief.js` + `lib/web_researcher.js`）：按 8 个审图/规范主题轮转检索（360 → 百度 → DuckDuckGo）→ 抓原文页 → 由模型整理成含要点、来源、待核实项的简报，写 `kb/cloud/research/reports/<日期>/`。
-2. **云端研学候选笔记**（`watch.js`）：有入库规范全文时从 `kb/specs/fulltext/` 抽条文；公开仓没有全文时，从联网检索到的官方/机构页抓一段含条号的原文做来源，请模型写「讲人话解读 + 易错点 + 自测题」，写 `kb/cloud/notes/<日期>/`，并明确标注**候选笔记（未核实）**。
+2. **云端研学候选笔记**（`watch.js`）：有入库规范全文（`kb/specs/fulltext/`）时从全文抽条文；否则先试着从联网检索到的官方页抓一段含条号的原文；再不行就把**本轮研究简报**消化成学习笔记——请模型写「讲人话解读 + 易错点 + 自测题」，写 `kb/cloud/notes/<日期>/`，并明确标注**候选笔记（未核实）**。
 
 每轮都在 `kb/cloud/status.json` 与 `kb/cloud/state.json` 留痕（轮次、模型、两项任务各自成败与产物路径）；失败如实记录，下一轮重试。
 
@@ -18,7 +18,11 @@
   - `workflow_dispatch`：可在 Actions 页手动触发一轮；
   - `push`：`watch.js` / `lib/**` / 工作流本身有改动时触发一轮。
   - `concurrency` 串行，同一时间只跑一轮。
-- 模型：GitHub Models（Actions 内置 `GITHUB_TOKEN`，权限 `models: read`，默认 `openai/gpt-4o-mini`，可用仓库变量/环境 `CLOUD_MODEL`、`CLOUD_MODEL_BASE` 覆盖）。不依赖任何本机密钥。
+- 模型：**多上游链**（不保存任何密钥）
+  1. GitHub Models（Actions 内置 `GITHUB_TOKEN`，权限 `models: read`，模型 `openai/gpt-4o-mini`）；
+  2. 若 `github-models` 返回空内容/占位响应，自动兜底到免密钥的 `https://text.pollinations.ai/openai`（模型 `openai`）；
+  3. 免费端点限流较紧（实测约 1 次回复/45 秒，超了回 HTTP 402 `FREE_LIMIT`）或 5xx 时，同一上游退避 12s→25s→35s 重试，最多 4 次。
+  - 也可通过环境变量覆盖：`CLOUD_API_KEY` + `CLOUD_MODEL_BASE` + `CLOUD_MODEL`（自定义上游，优先使用）；`CLOUD_GITHUB_MODELS=0` 关掉 GitHub Models；`CLOUD_FALLBACK=0` 关掉免费兜底。
 - 本地验证：`node watch.js --dry` 仅检查文件与配置，不联网。
 
 ## 目录
