@@ -68,6 +68,7 @@ function modelUpstreams(options = {}) {
 
 function buildChatClient(options = {}) {
   const timeout = Number(options.timeout) || 90000;
+  const log = typeof options.selfLog === 'function' ? options.selfLog : () => {};
   const upstreams = Array.isArray(options.providers) && options.providers.length ? options.providers : modelUpstreams(options);
   async function callOne(up, messages, maxTokens, temperature) {
     const headers = { 'content-type': 'application/json', 'user-agent': 'XiaojiCloudWatch/1.0' };
@@ -107,7 +108,7 @@ function buildChatClient(options = {}) {
         } catch (error) {
           const msg = clean(error.message, 120);
           if (attempt >= 3) { errors.push(up.name + ': ' + msg + ' (x3)'); break; }
-          if (selfLog) selfLog(up.name + ' 第 ' + attempt + ' 次失败（' + msg + '），稍后重试');
+          log(up.name + ' 第 ' + attempt + ' 次失败（' + msg + '），稍后重试');
           await sleep(attempt === 1 ? 2500 : 6000);
         }
       }
@@ -492,7 +493,7 @@ async function runCloudWatch(deps = {}) {
   const state = readJson(stateFile, { version: '1.0', run_count: 0 });
   const runNo = (Number(state.run_count) || 0) + 1;
   const model = deps.model || (deps.chat ? 'injected' : (modelUpstreams({}).map((u) => u.name + ':' + u.model).join(' -> ') || DEFAULT_MODEL));
-  const chat = deps.chat || buildChatClient({ token: deps.token || process.env.CLOUD_API_KEY, model: deps.model, base: deps.base });
+  const chat = deps.chat || buildChatClient({ token: deps.token || process.env.CLOUD_API_KEY, model: deps.model, base: deps.base, selfLog });
 
   // 1) 联网研究（失败不阻塞研学）
   let research = { ok: false, note: '未执行' };
