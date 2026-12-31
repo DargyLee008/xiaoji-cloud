@@ -1,22 +1,25 @@
 {
   "version": "1.0",
-  "updated": "2026-12-31T01:37:10.349Z",
-  "run_no": 4,
+  "updated": "2026-12-31T01:39:08.388Z",
+  "run_no": 5,
   "source": "github-actions",
   "model": "github-models:openai/gpt-4o-mini -> pollinations:openai",
   "ok": true,
   "tasks": {
     "research": {
       "ok": true,
-      "topic": "建筑节能与可再生能源利用通用规范 现行要求",
-      "title": "联网速查：建筑节能与可再生能源利用通用规范 现行要求",
-      "file": "kb/cloud/research/reports/2026-12-31/建筑节能与可再生能源利用通用规范-现行要求-0c8162.md",
-      "sources": 2,
+      "topic": "民用建筑通用规范 GB 55031-2022 主要变化",
+      "title": "民建规范 GB 55031-2022 主要变化",
+      "file": "kb/cloud/research/reports/2026-12-31/民用建筑通用规范-GB-55031-2022-主要变化-df2d9c.md",
+      "sources": 3,
       "official": 2
     },
     "study": {
-      "ok": false,
-      "note": "模型整理失败：selfLog is not defined"
+      "ok": true,
+      "title": "民建规范 GB 55031-2022 主要变化",
+      "file": "kb/cloud/notes/2026-12-31/民建规范-GB-55031-2022-主要变化-brief-8959d5.md",
+      "source": "kb/cloud/research/reports/2026-12-31/民用建筑通用规范-GB-55031-2022-主要变化-df2d9c.md",
+      "kind": "brief"
     }
   },
   "note": "云端值守完成一轮；产物在 kb/cloud/，本地开机后自动合并"
