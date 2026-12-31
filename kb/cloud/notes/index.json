@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-31T01:39:08.388Z",
+  "updated": "2026-12-31T01:43:25.836Z",
   "items": [
     {
       "id": "CN-906e3419d7",
@@ -10,6 +10,16 @@
       "clause": null,
       "kind": "brief",
       "file": "kb/cloud/notes/2026-12-31/民建规范-GB-55031-2022-主要变化-brief-8959d5.md",
+      "status": "candidate"
+    },
+    {
+      "id": "CN-21df9f1f54",
+      "at": "2026-12-31T01:43:25.836Z",
+      "title": "GB55019-2021无障碍规范实施",
+      "source": "kb/cloud/research/reports/2026-12-31/建筑与市政工程无障碍通用规范-现行要求-bb04ff.md",
+      "clause": null,
+      "kind": "brief",
+      "file": "kb/cloud/notes/2026-12-31/GB55019-2021无障碍规范实施-brief-6cf0cc.md",
       "status": "candidate"
     }
   ]

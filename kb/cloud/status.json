@@ -1,24 +1,24 @@
 {
   "version": "1.0",
-  "updated": "2026-12-31T01:39:08.388Z",
-  "run_no": 5,
+  "updated": "2026-12-31T01:43:25.836Z",
+  "run_no": 6,
   "source": "github-actions",
   "model": "github-models:openai/gpt-4o-mini -> pollinations:openai",
   "ok": true,
   "tasks": {
     "research": {
       "ok": true,
-      "topic": "民用建筑通用规范 GB 55031-2022 主要变化",
-      "title": "民建规范 GB 55031-2022 主要变化",
-      "file": "kb/cloud/research/reports/2026-12-31/民用建筑通用规范-GB-55031-2022-主要变化-df2d9c.md",
+      "topic": "建筑与市政工程无障碍通用规范 现行要求",
+      "title": "建筑与市政工程无障碍通用规范发布与实施",
+      "file": "kb/cloud/research/reports/2026-12-31/建筑与市政工程无障碍通用规范-现行要求-bb04ff.md",
       "sources": 3,
-      "official": 2
+      "official": 3
     },
     "study": {
       "ok": true,
-      "title": "民建规范 GB 55031-2022 主要变化",
-      "file": "kb/cloud/notes/2026-12-31/民建规范-GB-55031-2022-主要变化-brief-8959d5.md",
-      "source": "kb/cloud/research/reports/2026-12-31/民用建筑通用规范-GB-55031-2022-主要变化-df2d9c.md",
+      "title": "GB55019-2021无障碍规范实施",
+      "file": "kb/cloud/notes/2026-12-31/GB55019-2021无障碍规范实施-brief-6cf0cc.md",
+      "source": "kb/cloud/research/reports/2026-12-31/建筑与市政工程无障碍通用规范-现行要求-bb04ff.md",
       "kind": "brief"
     }
   },
