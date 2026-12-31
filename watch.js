@@ -92,17 +92,24 @@ function buildChatClient(options = {}) {
     if (!content || !String(content).trim()) throw new Error('empty content');
     return typeof content === 'string' ? content : JSON.stringify(content);
   }
+  // 免费端点会间歇 503/限流：同一上游最多试 3 次（退避 2.5s/6s），仍不行再换下一家
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   return async function chat(messages, maxTokens = 1200, temperature = 0.2) {
     if (!upstreams.length) throw new Error('missing model upstream');
     const errors = [];
     for (const up of upstreams) {
-      try {
-        const content = await callOne(up, messages, maxTokens, temperature);
-        // GitHub Models 在部分环境只回纯文本 OK 占位，当作无效内容，换下一家
-        if (/^ok$/i.test(content.trim())) { errors.push(up.name + ': placeholder OK'); continue; }
-        return content;
-      } catch (error) {
-        errors.push(up.name + ': ' + clean(error.message, 120));
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const content = await callOne(up, messages, maxTokens, temperature);
+          // GitHub Models 在部分环境只回纯文本 OK 占位，当作无效内容，换下一家
+          if (/^ok$/i.test(content.trim())) { errors.push(up.name + ': placeholder OK'); break; }
+          return content;
+        } catch (error) {
+          const msg = clean(error.message, 120);
+          if (attempt >= 3) { errors.push(up.name + ': ' + msg + ' (x3)'); break; }
+          if (selfLog) selfLog(up.name + ' 第 ' + attempt + ' 次失败（' + msg + '），稍后重试');
+          await sleep(attempt === 1 ? 2500 : 6000);
+        }
       }
     }
     throw new Error('all model upstreams failed -> ' + errors.join(' | '));
@@ -277,7 +284,9 @@ async function pickWebSource(cloudSearchFn, fetchSource, runNo, selfLog) {
       }
       // 只取官方/机构/专业来源；网页抓来的条文标注 web:true，本地核对前不当作已入库规范
       return { file: finalUrl, title: clean(item.title || finalUrl, 80), no: clause.no, text: clause.text, web: true, topic };
-    } catch {}
+    } catch (e) {
+      if (selfLog) selfLog('研学来源抓取失败：' + item.host + ' ' + clean(e.message || 'unknown', 80));
+    }
   }
   return null;
 }
