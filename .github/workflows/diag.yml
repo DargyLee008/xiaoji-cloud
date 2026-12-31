@@ -1,0 +1,31 @@
+name: diag
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  models: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: probe models and search
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "=== models chat ==="
+          curl -sS -m 40 -i -X POST "https://models.github.ai/inference/chat/completions" -H "Authorization: Bearer $GITHUB_TOKEN" -H "content-type: application/json" -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"reply with one word: ok"}],"max_tokens":50}' | head -c 1800
+          echo
+          echo "=== catalog ==="
+          curl -sS -m 30 "https://models.github.ai/catalog/models" -H "Authorization: Bearer $GITHUB_TOKEN" | head -c 1200
+          echo
+          echo "=== ddg ==="
+          curl -sS -m 25 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36" "https://html.duckduckgo.com/html/?q=GB+55037+%E6%9D%A1%E6%96%87" -o ddg.html -w "http=%{http_code} size=%{size_download}\n"
+          grep -o 'result__a' ddg.html | wc -l
+          echo "=== 360 ==="
+          curl -sS -m 25 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36" "https://www.so.com/s?q=GB+55037" -o so.html -w "http=%{http_code} size=%{size_download}\n"
+          echo "=== baidu ==="
+          curl -sS -m 25 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36" "https://www.baidu.com/s?wd=GB+55037" -o bd.html -w "http=%{http_code} size=%{size_download}\n"
