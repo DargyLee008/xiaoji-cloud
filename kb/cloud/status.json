@@ -1,22 +1,22 @@
 {
   "version": "1.0",
-  "updated": "2026-12-31T01:35:10.885Z",
-  "run_no": 3,
+  "updated": "2026-12-31T01:37:10.349Z",
+  "run_no": 4,
   "source": "github-actions",
   "model": "github-models:openai/gpt-4o-mini -> pollinations:openai",
   "ok": true,
   "tasks": {
     "research": {
       "ok": true,
-      "topic": "屋面防水工程 最新规范 设计工作年限",
-      "title": "屋面防水工作年限评价与设计要点",
-      "file": "kb/cloud/research/reports/2026-12-31/屋面防水工程-最新规范-设计工作年限-50e327.md",
-      "sources": 3,
-      "official": 0
+      "topic": "建筑节能与可再生能源利用通用规范 现行要求",
+      "title": "联网速查：建筑节能与可再生能源利用通用规范 现行要求",
+      "file": "kb/cloud/research/reports/2026-12-31/建筑节能与可再生能源利用通用规范-现行要求-0c8162.md",
+      "sources": 2,
+      "official": 2
     },
     "study": {
       "ok": false,
-      "note": "模型整理失败：all model upstreams failed -> github-models: empty content | pollinations: HTTP 503 {\"status\":503,\"success\":false,\"error\":{\"code\":\"SERVICE_U"
+      "note": "模型整理失败：selfLog is not defined"
     }
   },
   "note": "云端值守完成一轮；产物在 kb/cloud/，本地开机后自动合并"

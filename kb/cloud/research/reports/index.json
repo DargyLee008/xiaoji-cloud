@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-31T01:35:22.634Z",
+  "updated": "2026-12-31T01:37:16.619Z",
   "items": [
     {
       "id": "R-507778f62e",
@@ -92,6 +92,33 @@
           "url": "https://www.sohu.com/a/396163888_100143775",
           "host": "sohu.com",
           "tier": "lead"
+        }
+      ]
+    },
+    {
+      "id": "R-e33ffe87b9",
+      "at": "2026-12-31T01:37:10.349Z",
+      "topic": "建筑节能与可再生能源利用通用规范 现行要求",
+      "auto_topic": true,
+      "title": "联网速查：建筑节能与可再生能源利用通用规范 现行要求",
+      "summary": "已抓取 2 篇网页；模型整理这次不可用，先列出抓到的来源要点，未做归纳。",
+      "file": "kb/cloud/research/reports/2026-12-31/建筑节能与可再生能源利用通用规范-现行要求-0c8162.md",
+      "source_count": 2,
+      "official_count": 2,
+      "points": 2,
+      "elapsed_ms": 6256,
+      "sources": [
+        {
+          "title": "关于发布国家标准《建筑节能与可再生能源利用通用规范》的公告(中华人民共和国住房和城乡建设部公告2021年第173号)",
+          "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202204/t20220412_2674410.html",
+          "host": "beijing.gov.cn",
+          "tier": "official"
+        },
+        {
+          "title": "Gb 55015-2021 建筑节能与可再生能源利用通用规范-陕西省市场监督管理局",
+          "url": "https://snamr.shaanxi.gov.cn/sy/ztzl/sbgxhxfpyjhx/bzcx/gjbz/202410/t20241024_3439041.html",
+          "host": "snamr.shaanxi.gov.cn",
+          "tier": "official"
         }
       ]
     }
