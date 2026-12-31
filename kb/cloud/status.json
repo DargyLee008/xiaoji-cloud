@@ -1,0 +1,23 @@
+{
+  "version": "1.0",
+  "updated": "2026-12-31T01:21:59.801Z",
+  "run_no": 1,
+  "source": "github-actions",
+  "model": "openai/gpt-4o-mini",
+  "ok": true,
+  "tasks": {
+    "research": {
+      "ok": true,
+      "topic": "建筑防火通用规范 GB 55037-2022 现行实施要求",
+      "title": "联网速查：建筑防火通用规范 GB 55037-2022 现行实施要求",
+      "file": "kb/cloud/research/reports/2026-12-31/建筑防火通用规范-GB-55037-2022-现行实施要求-7f5335.md",
+      "sources": 2,
+      "official": 1
+    },
+    "study": {
+      "ok": false,
+      "note": "没有可用的研学来源（本地全文与联网官方页均未取到），跳过研学"
+    }
+  },
+  "note": "云端值守完成一轮；产物在 kb/cloud/，本地开机后自动合并"
+}
