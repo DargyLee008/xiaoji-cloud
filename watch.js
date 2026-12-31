@@ -93,13 +93,16 @@ function buildChatClient(options = {}) {
     if (!content || !String(content).trim()) throw new Error('empty content');
     return typeof content === 'string' ? content : JSON.stringify(content);
   }
-  // 免费端点会间歇 503/限流：同一上游最多试 3 次（退避 2.5s/6s），仍不行再换下一家
+  // 免费端点限流很紧（实测 1 次回复 / 45 秒，超了回 402 FREE_LIMIT）：限流/5xx 退避 12s→25s→35s 重试；
+  // 「empty content」这类上游占位响应不重试，直接换下一家。
+  const RATE = /FREE_LIMIT|rate|429|503|502|timeout|fetch failed|ECONN|ETIMEDOUT/i;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   return async function chat(messages, maxTokens = 1200, temperature = 0.2) {
     if (!upstreams.length) throw new Error('missing model upstream');
     const errors = [];
     for (const up of upstreams) {
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      const maxAttempts = 4;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         try {
           const content = await callOne(up, messages, maxTokens, temperature);
           // GitHub Models 在部分环境只回纯文本 OK 占位，当作无效内容，换下一家
@@ -107,9 +110,13 @@ function buildChatClient(options = {}) {
           return content;
         } catch (error) {
           const msg = clean(error.message, 120);
-          if (attempt >= 3) { errors.push(up.name + ': ' + msg + ' (x3)'); break; }
-          log(up.name + ' 第 ' + attempt + ' 次失败（' + msg + '），稍后重试');
-          await sleep(attempt === 1 ? 2500 : 6000);
+          if (attempt >= maxAttempts || /empty content/i.test(msg)) {
+            errors.push(up.name + ': ' + msg + ' (x' + attempt + ')');
+            break;
+          }
+          const wait = RATE.test(msg) ? (attempt === 1 ? 12000 : attempt === 2 ? 25000 : 35000) : (attempt === 1 ? 2500 : 6000);
+          log(up.name + ' 第 ' + attempt + ' 次失败（' + msg + '），' + Math.round(wait / 1000) + 's 后重试');
+          await sleep(wait);
         }
       }
     }
