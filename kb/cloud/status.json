@@ -1,26 +1,19 @@
 {
   "version": "1.0",
-  "updated": "2026-12-31T01:43:25.836Z",
-  "run_no": 6,
+  "updated": "2026-12-31T09:38:08.054Z",
+  "run_no": 7,
   "source": "github-actions",
   "model": "github-models:openai/gpt-4o-mini -> pollinations:openai",
-  "ok": true,
+  "ok": false,
   "tasks": {
     "research": {
-      "ok": true,
-      "topic": "建筑与市政工程无障碍通用规范 现行要求",
-      "title": "建筑与市政工程无障碍通用规范发布与实施",
-      "file": "kb/cloud/research/reports/2026-12-31/建筑与市政工程无障碍通用规范-现行要求-bb04ff.md",
-      "sources": 3,
-      "official": 3
+      "ok": false,
+      "note": "没有搜到或没抓到可读网页（网络/搜索可能不可用），这次没写报告。"
     },
     "study": {
-      "ok": true,
-      "title": "GB55019-2021无障碍规范实施",
-      "file": "kb/cloud/notes/2026-12-31/GB55019-2021无障碍规范实施-brief-6cf0cc.md",
-      "source": "kb/cloud/research/reports/2026-12-31/建筑与市政工程无障碍通用规范-现行要求-bb04ff.md",
-      "kind": "brief"
+      "ok": false,
+      "note": "没有可用的研学来源（本地全文与联网官方页均未取到），跳过研学"
     }
   },
-  "note": "云端值守完成一轮；产物在 kb/cloud/，本地开机后自动合并"
+  "note": "本轮云端任务均未产出（模型/网络不可用），下一次值守会重试"
 }
