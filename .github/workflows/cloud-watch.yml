@@ -34,11 +34,7 @@ jobs:
           node-version: '20'
       - name: 云端值守一轮（联网研究 + 研学候选笔记）
         env:
-          CLOUD_API_KEY: ${{ secrets.XIAOJI_CLOUD_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CLOUD_MODEL: ${{ vars.CLOUD_MODEL }}
-          CLOUD_MODEL_BASE: ${{ vars.CLOUD_MODEL_BASE }}
-          CLOUD_ENABLE_THINKING: ${{ vars.CLOUD_ENABLE_THINKING }}
         run: node watch.js
       - name: 提交云端产物到 main
         if: always()

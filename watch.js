@@ -41,42 +41,71 @@ function writeJson(file, obj) {
   fs.renameSync(tmp, file);
 }
 
-/* ===== 模型：GitHub Models（OpenAI 兼容） ===== */
+/* ===== 模型：GitHub Models 优先，免费无密钥端点兜底（都可覆盖/关闭） ===== */
+function modelUpstreams(options = {}) {
+  const list = [];
+  if (options.token || process.env.CLOUD_API_KEY) {
+    list.push({
+      name: 'custom', base: String(options.base || MODELS_BASE).replace(/\/+$/, ''),
+      model: options.model || DEFAULT_MODEL, token: options.token || process.env.CLOUD_API_KEY
+    });
+  }
+  if (process.env.GITHUB_TOKEN && process.env.CLOUD_GITHUB_MODELS !== '0') {
+    list.push({
+      name: 'github-models', base: String(options.githubBase || 'https://models.github.ai/inference').replace(/\/+$/, ''),
+      model: options.githubModel || process.env.CLOUD_GH_MODEL || 'openai/gpt-4o-mini', token: process.env.GITHUB_TOKEN
+    });
+  }
+  if (options.fallback === true || (options.fallback === undefined && process.env.CLOUD_FALLBACK !== '0')) {
+    list.push({
+      name: 'pollinations',
+      base: String(options.fallbackBase || process.env.CLOUD_FALLBACK_BASE || 'https://text.pollinations.ai/openai').replace(/\/+$/, ''),
+      model: options.fallbackModel || process.env.CLOUD_FALLBACK_MODEL || 'openai', token: ''
+    });
+  }
+  return list;
+}
+
 function buildChatClient(options = {}) {
-  const token = options.token || process.env.CLOUD_API_KEY || process.env.GITHUB_TOKEN || '';
-  const model = options.model || DEFAULT_MODEL;
-  const base = String(options.base || MODELS_BASE).replace(/\/+$/, '');
   const timeout = Number(options.timeout) || 90000;
-  const isGithubModels = /models\.github\.ai/i.test(base);
-  const noThink = !isGithubModels && (options.thinking === false || process.env.CLOUD_ENABLE_THINKING === '0');
-  return async function chat(messages, maxTokens = 1200, temperature = 0.2) {
-    if (!token) throw new Error('missing model token');
-    const response = await fetch(base + '/chat/completions', {
+  const upstreams = Array.isArray(options.providers) && options.providers.length ? options.providers : modelUpstreams(options);
+  async function callOne(up, messages, maxTokens, temperature) {
+    const headers = { 'content-type': 'application/json', 'user-agent': 'XiaojiCloudWatch/1.0' };
+    if (up.token) headers.authorization = 'Bearer ' + up.token;
+    const response = await fetch(up.base + '/chat/completions', {
       method: 'POST',
-      signal: AbortSignal.timeout(timeout),
-      headers: {
-        'content-type': 'application/json',
-        authorization: 'Bearer ' + token,
-        'user-agent': 'XiaojiCloudWatch/1.0'
-      },
+      signal: AbortSignal.timeout(Math.min(timeout, 75000)),
+      headers,
       body: JSON.stringify({
-        model,
+        model: up.model,
         messages,
         max_tokens: Math.max(256, Math.min(4096, Number(maxTokens) || 1200)),
-        temperature,
-        ...(noThink ? { enable_thinking: false } : {})
+        temperature
       })
     });
     const text = await response.text();
-    if (!response.ok) {
-      throw new Error('models HTTP ' + response.status + ' ' + clean(text, 160));
-    }
+    if (!response.ok) throw new Error('HTTP ' + response.status + ' ' + clean(text, 140));
     let data = null;
     try { data = JSON.parse(text); } catch {}
     const content = data && data.choices && data.choices[0] && data.choices[0].message
       ? data.choices[0].message.content : '';
-    if (!content) throw new Error('models empty content');
+    if (!content || !String(content).trim()) throw new Error('empty content');
     return typeof content === 'string' ? content : JSON.stringify(content);
+  }
+  return async function chat(messages, maxTokens = 1200, temperature = 0.2) {
+    if (!upstreams.length) throw new Error('missing model upstream');
+    const errors = [];
+    for (const up of upstreams) {
+      try {
+        const content = await callOne(up, messages, maxTokens, temperature);
+        // GitHub Models 在部分环境只回纯文本 OK 占位，当作无效内容，换下一家
+        if (/^ok$/i.test(content.trim())) { errors.push(up.name + ': placeholder OK'); continue; }
+        return content;
+      } catch (error) {
+        errors.push(up.name + ': ' + clean(error.message, 120));
+      }
+    }
+    throw new Error('all model upstreams failed -> ' + errors.join(' | '));
   };
 }
 
@@ -358,6 +387,91 @@ async function runStudyNote({ root, chat, runNo, now, selfLog, deps = {} }) {
   return { ok: true, title: note.title, file: rel, source: source.file, clause: source.no };
 }
 
+/* ===== 简报研学：公开仓没有规范全文时，把本轮联网研究简报消化成候选学习笔记 ===== */
+function buildBriefNotePrompt(source, digest) {
+  return [
+    '你是小玑，正在云端值守时把本轮联网研究简报消化成一条候选学习笔记。只依据下面简报内容写。',
+    '',
+    '规则：',
+    '1. 只使用简报里的信息；简报没写的数字、条号、日期、限值一律不写，不引外部记忆。',
+    '2. 讲人话解读 ≤120 字；易错点 2~3 条、每条 ≤50 字；自测题 1 道，问句 ≤60 字，答案 ≤100 字且能在简报里找到依据。',
+    '3. 输出单个合法 JSON，不要 Markdown，字符串里不要换行。',
+    '',
+    '研究简报：',
+    digest,
+    '',
+    '只输出 JSON：',
+    '{"title":"笔记标题（≤20字）","explain":"讲人话解读","pitfalls":["易错点"],"quiz":{"q":"自测题问句","a":"答案"}}'
+  ].join('\n');
+}
+
+function renderBriefNote(report, note, at) {
+  const lines = [
+    '# 云端研学 · ' + note.title,
+    '',
+    '> ' + localTime(at) + ' · 小玑云端值守自动生成 · **候选笔记（未核实）**',
+    '> 依据本轮联网研究简报整理，只作学习线索；待本地回跳来源核对，再决定是否进入练习/建卡；未过四道闸门，不进入技能库。',
+    '',
+    '## 学习简报来源',
+    '',
+    '主题：' + report.topic,
+    '简报：`' + (report.file || '') + '`',
+    ''
+  ];
+  (report.sources || []).slice(0, 6).forEach((s, i) => lines.push((i + 1) + '. [' + (s.tier || 'source') + '] ' + (s.title || '') + ' — ' + (s.url || '')));
+  lines.push('', '## 讲人话', '', note.explain, '', '## 容易踩的坑', '');
+  if (note.pitfalls.length) note.pitfalls.forEach((p) => lines.push('- ' + p));
+  else lines.push('- （模型未给出，待本地补充）');
+  lines.push('', '## 自测题', '', '**问**：' + note.quiz.q, '', '**答**：' + note.quiz.a, '');
+  return lines.join('\n');
+}
+
+async function runBriefNote({ root, chat, report, runNo, now, selfLog }) {
+  if (!report || !report.ok) return { ok: false, note: '本轮没有可用的研究简报，跳过简报研学' };
+  const digest = [
+    '主题：' + report.topic,
+    '简报标题：' + (report.title || ''),
+    '摘要：' + (report.summary || ''),
+    '要点：',
+    ...(report.points || []).map((p, i) => (i + 1) + '. ' + (p.text || '') + (p.cite && p.cite.length ? '（来源 ' + p.cite.join('、') + '）' : '')),
+    '来源：',
+    ...(report.sources || []).map((s, i) => (i + 1) + '. [' + (s.tier || '') + '] ' + (s.title || '') + ' ' + (s.url || '')),
+    '存疑：' + ((report.caveats || []).join('；') || '无')
+  ].join('\n').slice(0, 5000);
+  const source = { file: report.file || report.topic, topic: report.topic };
+  let parsed = null;
+  try {
+    const raw = await chat([
+      { role: 'system', content: '你是小玑，只依据给定的联网研究简报写候选学习笔记，输出合法 JSON，不编造简报里没有的数字和条号。' },
+      { role: 'user', content: buildBriefNotePrompt(source, digest) }
+    ], 900, 0.2);
+    parsed = wr.extractJson(raw);
+  } catch (error) {
+    return { ok: false, note: '模型整理失败：' + clean(error.message, 140) };
+  }
+  const note = normalizeNote(parsed, { no: '简报' });
+  if (!note) return { ok: false, note: '模型返回结构不完整' };
+  const day = localDay(now);
+  const dir = path.join(root, 'kb', 'cloud', 'notes', day);
+  fs.mkdirSync(dir, { recursive: true });
+  const slug = clean(note.title, 30).replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '') || 'note';
+  const file = path.join(dir, slug + '-brief-' + sha1(report.topic + '|' + now.toISOString()).slice(0, 6) + '.md');
+  fs.writeFileSync(file, renderBriefNote(report, note, now), 'utf8');
+  const rel = path.relative(root, file).replace(/\\/g, '/');
+  const indexFile = path.join(root, 'kb', 'cloud', 'notes', 'index.json');
+  const index = readJson(indexFile, { version: 1, updated: null, items: [] });
+  index.items = Array.isArray(index.items) ? index.items : [];
+  index.items.push({
+    id: 'CN-' + sha1(rel).slice(0, 10), at: now.toISOString(), title: note.title,
+    source: source.file, clause: null, kind: 'brief', file: rel, status: 'candidate'
+  });
+  index.items = index.items.slice(-100);
+  index.updated = now.toISOString();
+  writeJson(indexFile, index);
+  if (selfLog) selfLog('简报研学：' + note.title + '（依据 ' + source.file + '）');
+  return { ok: true, title: note.title, file: rel, source: source.file, kind: 'brief' };
+}
+
 /* ===== 一次云端值守 ===== */
 async function runCloudWatch(deps = {}) {
   const root = path.resolve(deps.root || __dirname);
@@ -368,11 +482,12 @@ async function runCloudWatch(deps = {}) {
   const statusFile = path.join(cloudDir, 'status.json');
   const state = readJson(stateFile, { version: '1.0', run_count: 0 });
   const runNo = (Number(state.run_count) || 0) + 1;
-  const model = deps.model || DEFAULT_MODEL;
-  const chat = deps.chat || buildChatClient({ token: deps.token || process.env.GITHUB_TOKEN, model, base: deps.base });
+  const model = deps.model || (deps.chat ? 'injected' : (modelUpstreams({}).map((u) => u.name + ':' + u.model).join(' -> ') || DEFAULT_MODEL));
+  const chat = deps.chat || buildChatClient({ token: deps.token || process.env.CLOUD_API_KEY, model: deps.model, base: deps.base });
 
   // 1) 联网研究（失败不阻塞研学）
   let research = { ok: false, note: '未执行' };
+  let rep = null;
   try {
     const brief = deps.brief || createWebBrief({
       root: path.join(root, 'avatar'),
@@ -383,7 +498,7 @@ async function runCloudWatch(deps = {}) {
       searchFallback: null,
       fetchSource: deps.fetchSource
     });
-    const rep = await brief.run({ q: '', n: 4 });
+    rep = await brief.run({ q: '', n: 4 });
     research = rep && rep.ok
       ? { ok: true, topic: rep.topic, title: rep.title, file: rep.file || null, sources: rep.source_count || 0, official: rep.official_count || 0 }
       : { ok: false, note: clean((rep && rep.error) || '联网研究失败', 160) };
@@ -391,12 +506,19 @@ async function runCloudWatch(deps = {}) {
     research = { ok: false, note: clean(error.message, 160) };
   }
 
-  // 2) 云端研学
+  // 2) 云端研学：本地全文 → 网页抓条文 → 本轮研究简报消化
   let study = { ok: false, note: '未执行' };
   try {
     study = await runStudyNote({ root, chat, runNo, now, selfLog, deps });
   } catch (error) {
     study = { ok: false, note: clean(error.message, 160) };
+  }
+  if (!study.ok && rep && rep.ok) {
+    try {
+      study = await runBriefNote({ root, chat, report: rep, runNo, now, selfLog });
+    } catch (error) {
+      study = { ok: false, note: clean(error.message, 160) };
+    }
   }
 
   const ok = !!(research.ok || study.ok);
@@ -423,8 +545,9 @@ async function runCloudWatch(deps = {}) {
 }
 
 module.exports = {
-  runCloudWatch, buildChatClient, cloudSearch, searchDuckDuckGo, parseDuckDuckGo,
+  runCloudWatch, buildChatClient, modelUpstreams, cloudSearch, searchDuckDuckGo, parseDuckDuckGo,
   extractClause, pickSource, pickWebSource, normalizeNote, renderNote, buildNotePrompt,
+  runBriefNote, renderBriefNote, buildBriefNotePrompt,
   STUDY_TOPICS, DEFAULT_MODEL
 };
 
