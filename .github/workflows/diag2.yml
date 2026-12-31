@@ -1,0 +1,48 @@
+name: diag2
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  diag2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe model endpoints and gov fetch
+        env:
+          CLOUD_API_KEY: ${{ secrets.XIAOJI_CLOUD_KEY }}
+        run: |
+          node - <<'JS'
+          const key = process.env.CLOUD_API_KEY || '';
+          async function probe(name, base, model) {
+            try {
+              const r = await fetch(base.replace(/\/+$/, '') + '/chat/completions', {
+                method: 'POST', signal: AbortSignal.timeout(30000),
+                headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+                body: JSON.stringify({ model, messages: [{ role: 'user', content: '回复两个字：可用' }], max_tokens: 20, enable_thinking: false })
+              });
+              const t = await r.text();
+              console.log(name, '->', r.status, t.slice(0, 160).replace(/\s+/g, ' '));
+            } catch (e) { console.log(name, 'ERR', e.message); }
+          }
+          (async () => {
+            await probe('token-plan', 'https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1', 'qwen4-max');
+            await probe('dashscope-cn qwen-plus', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen-plus');
+            await probe('dashscope-cn qwen-max', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen-max');
+            await probe('dashscope-intl qwen-plus', 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', 'qwen-plus');
+            await probe('dashscope-cn qwen4-max', 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen4-max');
+            const wr = require('./lib/web_researcher');
+            const rows = await wr.search360('建筑防火通用规范 GB 55037-2022 条文', { limit: 8 }).catch(e => { console.log('search360 err', e.message); return []; });
+            console.log('rows', rows.length, rows.map(r => r.url).join(' ').slice(0, 300));
+            for (const r of rows.slice(0, 4)) {
+              try {
+                const p = await wr.fetchWithSafeRedirects(r.url, { timeout: 15000 });
+                console.log('fetch ok', r.url, '->', (p.url || '').slice(0, 80), 'textlen', String(p.text || '').length);
+              } catch (e) { console.log('fetch fail', r.url, '->', e.message); }
+            }
+          })();
+          JS
