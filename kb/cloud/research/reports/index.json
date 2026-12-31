@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-31T01:29:10.818Z",
+  "updated": "2026-12-31T01:35:22.634Z",
   "items": [
     {
       "id": "R-507778f62e",
@@ -59,6 +59,39 @@
           "url": "https://zjj.zhuhai.gov.cn/gkmlpt/content/3/3842/post_3842006.html",
           "host": "zjj.zhuhai.gov.cn",
           "tier": "official"
+        }
+      ]
+    },
+    {
+      "id": "R-1d08544d5d",
+      "at": "2026-12-31T01:35:10.886Z",
+      "topic": "屋面防水工程 最新规范 设计工作年限",
+      "auto_topic": true,
+      "title": "屋面防水工作年限评价与设计要点",
+      "summary": "屋面防水设计工作年限最低为20年，但需结合工程类别与环境类别确定具体等级与年限。",
+      "file": "kb/cloud/research/reports/2026-12-31/屋面防水工程-最新规范-设计工作年限-50e327.md",
+      "source_count": 3,
+      "official_count": 0,
+      "points": 2,
+      "elapsed_ms": 11734,
+      "sources": [
+        {
+          "title": "T CECS 2252-2026混凝土结构屋面防水工程工作年限评价方法标准解析PPT.pptx-原创力文档",
+          "url": "https://max.book118.com/html/2026/1013/7065044011011161.shtm",
+          "host": "max.book118.com",
+          "tier": "lead"
+        },
+        {
+          "title": "2 基本规定 - 建筑与市政工程防水通用规范 Gb55030-2022 - 消防规范大全 - 中国建筑科学研究院建筑防火研究所--消防规范网!",
+          "url": "https://gf.cabr-fire.com/article-42435.htm",
+          "host": "gf.cabr-fire.com",
+          "tier": "lead"
+        },
+        {
+          "title": "屋面工程设计年限不少于20年!住建部公开征求《屋面工程技术规范》!_防水",
+          "url": "https://www.sohu.com/a/396163888_100143775",
+          "host": "sohu.com",
+          "tier": "lead"
         }
       ]
     }
