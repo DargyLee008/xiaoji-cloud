@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-31T01:43:37.455Z",
+  "updated": "2027-01-01T07:20:05.109Z",
   "items": [
     {
       "id": "R-507778f62e",
@@ -185,6 +185,27 @@
           "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202204/t20220412_2674451.html",
           "host": "beijing.gov.cn",
           "tier": "official"
+        }
+      ]
+    },
+    {
+      "id": "R-5edf0c2189",
+      "at": "2027-01-01T07:19:52.641Z",
+      "topic": "建筑电气与智能化通用规范 GB 55024-2022 修订内容",
+      "auto_topic": true,
+      "title": "联网速查：建筑电气与智能化通用规范 GB 55024-2022 修订内容",
+      "summary": "已抓取 1 篇网页；模型整理这次不可用，先列出抓到的来源要点，未做归纳。",
+      "file": "kb/cloud/research/reports/2027-01-01/建筑电气与智能化通用规范-GB-55024-2022-修订内容-acc78c.md",
+      "source_count": 1,
+      "official_count": 0,
+      "points": 1,
+      "elapsed_ms": 12453,
+      "sources": [
+        {
+          "title": "《建筑电气与智能化通用规范》（Gb55024-2022） 废止了《民标》的强条_电源_负荷_国家标准",
+          "url": "https://www.sohu.com/a/623572913_121123710",
+          "host": "sohu.com",
+          "tier": "lead"
         }
       ]
     }

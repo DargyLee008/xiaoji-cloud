@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-31T17:58:36.203Z",
+  "updated": "2027-01-01T07:19:52.640Z",
   "items": [
     {
       "id": "CN-906e3419d7",
@@ -29,6 +29,15 @@
       "source": "https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=149258",
       "clause": "5.2",
       "file": "kb/cloud/notes/2027-01-01/5.2-场地与地基基础-8dbb34.md",
+      "status": "candidate"
+    },
+    {
+      "id": "CN-a27367580f",
+      "at": "2027-01-01T07:19:52.640Z",
+      "title": "外墙工程范围",
+      "source": "https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=154718",
+      "clause": "4.5",
+      "file": "kb/cloud/notes/2027-01-01/外墙工程范围-85a62d.md",
       "status": "candidate"
     }
   ]
