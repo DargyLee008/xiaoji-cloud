@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2027-01-01T16:51:34.585Z",
+  "updated": "2027-01-01T23:53:44.796Z",
   "items": [
     {
       "id": "R-507778f62e",
@@ -227,6 +227,39 @@
           "url": "https://js.119.gov.cn/202509/fe45189e7ac74137983ba8a111eea40c_c_dfadf49e96c54e558922.html",
           "host": "js.119.gov.cn",
           "tier": "official"
+        }
+      ]
+    },
+    {
+      "id": "R-8fe44be16f",
+      "at": "2027-01-01T23:53:32.706Z",
+      "topic": "建筑防火通用规范 GB 55037-2022 现行实施要求",
+      "auto_topic": true,
+      "title": "联网速查：建筑防火通用规范 GB 55037-2022 现行实施要求",
+      "summary": "已抓取 3 篇网页；模型整理这次不可用，先列出抓到的来源要点，未做归纳。",
+      "file": "kb/cloud/research/reports/2027-01-02/建筑防火通用规范-GB-55037-2022-现行实施要求-9671a2.md",
+      "source_count": 3,
+      "official_count": 2,
+      "points": 3,
+      "elapsed_ms": 12079,
+      "sources": [
+        {
+          "title": "住房和城乡建设部关于发布国家标准《建筑防火通用规范》的公告_国务院部门文件_中国政府网",
+          "url": "https://www.gov.cn/zhengce/zhengceku/2023-01/30/content_5739161.htm",
+          "host": "gov.cn",
+          "tier": "official"
+        },
+        {
+          "title": "《建筑防火通用规范》Gb55037-2022_标准规范_公开_江苏省消防救援总队",
+          "url": "https://js.119.gov.cn/202509/fe45189e7ac74137983ba8a111eea40c_c_0738bb1eadf249658e47.html",
+          "host": "js.119.gov.cn",
+          "tier": "official"
+        },
+        {
+          "title": "Gb55037-2022：建筑防火通用规范",
+          "url": "https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=154728",
+          "host": "ebook.chinabuilding.com.cn",
+          "tier": "institution"
         }
       ]
     }

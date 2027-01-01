@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2027-01-01T07:19:52.640Z",
+  "updated": "2027-01-01T23:53:32.705Z",
   "items": [
     {
       "id": "CN-906e3419d7",
@@ -38,6 +38,16 @@
       "source": "https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=154718",
       "clause": "4.5",
       "file": "kb/cloud/notes/2027-01-01/外墙工程范围-85a62d.md",
+      "status": "candidate"
+    },
+    {
+      "id": "CN-0c5db8171a",
+      "at": "2027-01-01T23:53:32.705Z",
+      "title": "GB55037-2022防火规范实务",
+      "source": "kb/cloud/research/reports/2027-01-02/建筑防火通用规范-GB-55037-2022-现行实施要求-9671a2.md",
+      "clause": null,
+      "kind": "brief",
+      "file": "kb/cloud/notes/2027-01-02/GB55037-2022防火规范实务-brief-a0db92.md",
       "status": "candidate"
     }
   ]

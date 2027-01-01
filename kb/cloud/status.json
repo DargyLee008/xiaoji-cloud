@@ -1,22 +1,25 @@
 {
   "version": "1.0",
-  "updated": "2027-01-01T16:50:05.549Z",
-  "run_no": 11,
+  "updated": "2027-01-01T23:53:32.705Z",
+  "run_no": 12,
   "source": "github-actions",
   "model": "github-models:openai/gpt-4o-mini -> pollinations:openai",
   "ok": true,
   "tasks": {
     "research": {
       "ok": true,
-      "topic": "建筑防火通用规范 与 GB 50016 同时适用 效力边界",
-      "title": "联网速查：建筑防火通用规范 与 GB 50016 同时适用 效力边界",
-      "file": "kb/cloud/research/reports/2027-01-02/建筑防火通用规范-与-GB-50016-同时适用-效力边界-166e48.md",
-      "sources": 1,
-      "official": 1
+      "topic": "建筑防火通用规范 GB 55037-2022 现行实施要求",
+      "title": "联网速查：建筑防火通用规范 GB 55037-2022 现行实施要求",
+      "file": "kb/cloud/research/reports/2027-01-02/建筑防火通用规范-GB-55037-2022-现行实施要求-9671a2.md",
+      "sources": 3,
+      "official": 2
     },
     "study": {
-      "ok": false,
-      "note": "模型整理失败：all model upstreams failed -> github-models: empty content (x1) | pollinations: HTTP 402 {\"status\":402,\"success\":false,\"error\":{\"code\":\"FREE"
+      "ok": true,
+      "title": "GB55037-2022防火规范实务",
+      "file": "kb/cloud/notes/2027-01-02/GB55037-2022防火规范实务-brief-a0db92.md",
+      "source": "kb/cloud/research/reports/2027-01-02/建筑防火通用规范-GB-55037-2022-现行实施要求-9671a2.md",
+      "kind": "brief"
     }
   },
   "note": "云端值守完成一轮；产物在 kb/cloud/，本地开机后自动合并"
