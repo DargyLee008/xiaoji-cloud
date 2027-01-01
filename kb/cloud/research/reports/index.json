@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2027-01-01T07:20:05.109Z",
+  "updated": "2027-01-01T16:51:34.585Z",
   "items": [
     {
       "id": "R-507778f62e",
@@ -206,6 +206,27 @@
           "url": "https://www.sohu.com/a/623572913_121123710",
           "host": "sohu.com",
           "tier": "lead"
+        }
+      ]
+    },
+    {
+      "id": "R-1f78425d43",
+      "at": "2027-01-01T16:50:05.549Z",
+      "topic": "建筑防火通用规范 与 GB 50016 同时适用 效力边界",
+      "auto_topic": true,
+      "title": "联网速查：建筑防火通用规范 与 GB 50016 同时适用 效力边界",
+      "summary": "已抓取 1 篇网页；模型整理这次不可用，先列出抓到的来源要点，未做归纳。",
+      "file": "kb/cloud/research/reports/2027-01-02/建筑防火通用规范-与-GB-50016-同时适用-效力边界-166e48.md",
+      "source_count": 1,
+      "official_count": 1,
+      "points": 1,
+      "elapsed_ms": 89025,
+      "sources": [
+        {
+          "title": "《建筑设计防火规范》Gb50016-2014（2018年版）_标准规范_公开_江苏省消防救援总队",
+          "url": "https://js.119.gov.cn/202509/fe45189e7ac74137983ba8a111eea40c_c_dfadf49e96c54e558922.html",
+          "host": "js.119.gov.cn",
+          "tier": "official"
         }
       ]
     }
