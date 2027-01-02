@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2027-01-01T23:53:44.796Z",
+  "updated": "2027-01-02T15:34:01.638Z",
   "items": [
     {
       "id": "R-507778f62e",
@@ -260,6 +260,27 @@
           "url": "https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=154728",
           "host": "ebook.chinabuilding.com.cn",
           "tier": "institution"
+        }
+      ]
+    },
+    {
+      "id": "R-57ecee894a",
+      "at": "2027-01-02T15:33:42.138Z",
+      "topic": "既有建筑改造 消防设计审查验收 最新政策",
+      "auto_topic": true,
+      "title": "广州既有建筑改造消防审查新规",
+      "summary": "广州发布《既有建筑改造利用消防设计审查验收管理办法》，明确功能调整免审条件及验收备案流程。",
+      "file": "kb/cloud/research/reports/2027-01-02/既有建筑改造-消防设计审查验收-最新政策-4f1b10.md",
+      "source_count": 1,
+      "official_count": 1,
+      "points": 4,
+      "elapsed_ms": 19486,
+      "sources": [
+        {
+          "title": "广州市人民政府办公厅关于印发广州市既有建筑改造利用消防设计审查验收管理办法的通知 - 广州市人民政府门户网站",
+          "url": "https://www.gz.gov.cn/zwgk/fggw/sfbgtwj/content/post_10119467.html",
+          "host": "gz.gov.cn",
+          "tier": "official"
         }
       ]
     }

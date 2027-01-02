@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2027-01-01T23:53:32.705Z",
+  "updated": "2027-01-02T15:33:42.137Z",
   "items": [
     {
       "id": "CN-906e3419d7",
@@ -48,6 +48,16 @@
       "clause": null,
       "kind": "brief",
       "file": "kb/cloud/notes/2027-01-02/GB55037-2022防火规范实务-brief-a0db92.md",
+      "status": "candidate"
+    },
+    {
+      "id": "CN-dfcf938dce",
+      "at": "2027-01-02T15:33:42.137Z",
+      "title": "广州既有建筑改造消防新规",
+      "source": "kb/cloud/research/reports/2027-01-02/既有建筑改造-消防设计审查验收-最新政策-4f1b10.md",
+      "clause": null,
+      "kind": "brief",
+      "file": "kb/cloud/notes/2027-01-02/广州既有建筑改造消防新规-brief-aa97e4.md",
       "status": "candidate"
     }
   ]
