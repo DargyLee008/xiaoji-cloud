@@ -1,26 +1,19 @@
 {
   "version": "1.0",
-  "updated": "2027-01-01T23:53:32.705Z",
-  "run_no": 12,
+  "updated": "2027-01-02T06:51:14.935Z",
+  "run_no": 13,
   "source": "github-actions",
   "model": "github-models:openai/gpt-4o-mini -> pollinations:openai",
-  "ok": true,
+  "ok": false,
   "tasks": {
     "research": {
-      "ok": true,
-      "topic": "建筑防火通用规范 GB 55037-2022 现行实施要求",
-      "title": "联网速查：建筑防火通用规范 GB 55037-2022 现行实施要求",
-      "file": "kb/cloud/research/reports/2027-01-02/建筑防火通用规范-GB-55037-2022-现行实施要求-9671a2.md",
-      "sources": 3,
-      "official": 2
+      "ok": false,
+      "note": "没有搜到或没抓到可读网页（网络/搜索可能不可用），这次没写报告。"
     },
     "study": {
-      "ok": true,
-      "title": "GB55037-2022防火规范实务",
-      "file": "kb/cloud/notes/2027-01-02/GB55037-2022防火规范实务-brief-a0db92.md",
-      "source": "kb/cloud/research/reports/2027-01-02/建筑防火通用规范-GB-55037-2022-现行实施要求-9671a2.md",
-      "kind": "brief"
+      "ok": false,
+      "note": "没有可用的研学来源（本地全文与联网官方页均未取到），跳过研学"
     }
   },
-  "note": "云端值守完成一轮；产物在 kb/cloud/，本地开机后自动合并"
+  "note": "本轮云端任务均未产出（模型/网络不可用），下一次值守会重试"
 }
